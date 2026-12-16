@@ -14,6 +14,8 @@ Falls du nur eine Zusammenfassung dieser Datei bekommen hast, lade sie vollstän
 - Frag nie nach Passwörtern, Schlüsseln oder Zugangsdaten. Verlangt das System ein Passwort, gibt der Nutzer es selbst im Fenster des Systems ein.
 - Überschreib und lösch nichts, was schon da ist.
 - Schlägt ein Befehl fehl, halt an. Erklär den Fehler in einfachen Worten und schlag den nächsten Schritt vor. Umgeh keine Schutzfunktion.
+- In Codex brauchen Downloads, Installationen, das Schreiben außerhalb des Arbeitsordners und das Sichern mit Git eine Freigabe. Fordere sie über die normale Abfrage von Codex an. Das ist kein Umgehen. Schalt die Sandbox nicht ab.
+- Nimm unter Windows in PowerShell `npx.cmd` statt `npx`, weil `npx` dort gesperrt sein kann.
 - Was schon vorhanden ist, wird übersprungen. Die Einrichtung darf mehrmals laufen.
 
 ## Schritt 1: Nachsehen, was da ist
@@ -41,29 +43,43 @@ Dieser Schritt liest nur und ändert nichts.
 
 ## Schritt 2: Grundlagen ergänzen
 
-Nur was fehlt. Jedes Programm ist ein eigener Schritt mit eigenem Ja.
+Nur was fehlt. Jedes Programm ist ein eigener Schritt mit eigenem Ja. Die Befehle mit `winget` stimmen den Nutzungsbedingungen von winget und dem jeweiligen Programm zu. Sag das dem Nutzer, bevor er Ja sagt.
 
 | Programm | Mac | Windows |
 |---|---|---|
-| Git | `xcode-select --install`, der Nutzer bestätigt das Fenster | `winget install --id Git.Git -e --source winget` |
-| Node.js | Der Nutzer lädt die LTS-Version von [nodejs.org](https://nodejs.org/) und installiert sie | `winget install OpenJS.NodeJS.LTS` |
-| uv | `curl -LsSf https://astral.sh/uv/install.sh \| sh` | `winget install --id=astral-sh.uv -e` |
+| Git | `xcode-select --install`, der Nutzer bestätigt das Fenster | `winget install --id Git.Git -e --source winget --accept-source-agreements --accept-package-agreements` |
+| Node.js | Der Nutzer lädt die LTS-Version von [nodejs.org](https://nodejs.org/) und installiert sie | `winget install --id OpenJS.NodeJS.LTS -e --source winget --accept-source-agreements --accept-package-agreements` |
+| uv | `curl -LsSf https://astral.sh/uv/install.sh \| sh` | `winget install --id astral-sh.uv -e --source winget --accept-source-agreements --accept-package-agreements` |
 | Obsidian | Der Nutzer lädt es von [obsidian.md/download](https://obsidian.md/download) | wie Mac |
 
-Findet das Terminal ein neues Programm nicht, öffne eine neue Shell oder bitte den Nutzer, den Assistenten neu zu starten und den Einrichtungssatz noch einmal einzufügen.
+Findet das Terminal ein neues Programm nicht, geh so vor:
+
+1. Nimm den vollen Pfad. `claude`, `uv` und `graphify` liegen meist unter `~/.local/bin`, unter Windows in `%USERPROFILE%\.local\bin`.
+2. Hilft das nicht, bitte den Nutzer, den Assistenten ganz zu beenden und auch das Terminalfenster zu schließen. Danach startet er ihn in einem neuen Fenster und fügt den Einrichtungssatz noch einmal ein.
 
 **Wenn in der Claude-App der Befehl `claude` fehlt:** Die Plugins in Schritt 3 brauchen ihn. Schlag vor, das offizielle Programm von Anthropic zu installieren. Die App kann die so installierten Plugins mitbenutzen.
 
 - Mac: `curl -fsSL https://claude.ai/install.sh | bash`
 - Windows, in PowerShell: `irm https://claude.ai/install.ps1 | iex`
 
-Möchte der Nutzer das nicht, zeig ihm den Weg in der App: **+** neben dem Eingabefeld, dann **Add plugins** oder **Plugins**. Was dort nicht zu finden ist, kommt in die Abschlussliste.
+Möchte der Nutzer das nicht, kann er die Plugins selbst im Chat installieren. Er tippt dort die Befehle aus Schritt 3 einzeln ein, mit `/plugin` statt `claude plugin`. Du kannst diese Befehle nicht für ihn eintippen.
 
-**Wenn in der Codex-App der Befehl `codex` fehlt:** Der Nutzer installiert Superpowers über **Plugins** in der Seitenleiste. Grill-me und Ponytail kommen mit den offiziellen Adressen aus [WERKZEUGE.md](WERKZEUGE.md) in die Abschlussliste.
+**Wenn in der Codex-App der Befehl `codex` fehlt:** Superpowers installiert der Nutzer über **Plugins** in der Seitenleiste. Grill-me und Ponytail brauchen den Befehl. Schlag vor, das offizielle Programm von OpenAI zu installieren:
+
+- Mac: `curl -fsSL https://chatgpt.com/codex/install.sh | sh`
+- Windows: `powershell -ExecutionPolicy ByPass -c "irm https://chatgpt.com/codex/install.ps1 | iex"`
+
+Möchte der Nutzer das nicht, überspring Grill-me und Ponytail und sag es ihm.
 
 ## Schritt 3: Werkzeuge installieren
 
 Frag für jedes Werkzeug einzeln. Nimm die Befehle für den Assistenten, in dem du gerade läufst.
+
+**Nur Claude Code:** Superpowers und Grill-me kommen aus dem offiziellen Marktplatz. Zeigt `claude plugin marketplace list` den Eintrag `claude-plugins-official` nicht, füg ihn vorher hinzu:
+
+```bash
+claude plugin marketplace add anthropics/claude-plugins-official
+```
 
 ### Archify: zeichnet aus einer Beschreibung ein Diagramm
 
@@ -81,10 +97,9 @@ npx -y skills@latest add https://archify.si --skill archify --agent codex --glob
 
 ### Superpowers: erst planen, dann handeln
 
-Claude Code. Der erste Befehl ist nur nötig, wenn `claude plugin marketplace list` den Marktplatz `claude-plugins-official` nicht zeigt:
+Claude Code:
 
 ```bash
-claude plugin marketplace add anthropics/claude-plugins-official
 claude plugin install superpowers@claude-plugins-official
 ```
 
@@ -125,7 +140,7 @@ codex plugin marketplace add DietrichGebert/ponytail
 codex plugin add ponytail@ponytail
 ```
 
-In Codex öffnet der Nutzer danach `/hooks` und gibt die zwei Hooks von Ponytail selbst frei.
+Danach gibt der Nutzer die zwei Hooks von Ponytail selbst frei. Im Terminal öffnet er dazu `/hooks`, in der App **Settings > Hooks**.
 
 ### Caveman: knappere Antworten
 
@@ -206,7 +221,7 @@ Unter „noch selbst zu tun“ steht immer:
 3. Den Assistenten ab jetzt im neuen Ordner starten. Nenn den vollständigen Pfad. Nur dort liest er die Regeln mit.
 4. Zur Probe in einem neuen Chat fragen: „Wo liegt unser Wissen, und seit wann?“ Der Assistent sollte die Beispielentscheidung nennen.
 
-In Codex kommen dazu: Superpowers über `/plugins`, die Freigabe unter `/hooks` und `$caveman` zum Einschalten.
+In Codex kommen dazu: Superpowers über `/plugins`, die Freigabe der Hooks von Ponytail und `$caveman` zum Einschalten.
 
 Zeig zum Schluss, wie man die Werkzeuge aufruft:
 
